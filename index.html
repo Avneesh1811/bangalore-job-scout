@@ -1,0 +1,579 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bangalore Job Scout</title>
+<meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: filter rail on the left (drawer on phones), a dense scannable list of
+   openings on the right. Teal = act on it, amber = new today, blue = involves AI. */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --ink: #17201c;
+  --muted: #5b6762;
+  --faint: #8a9690;
+  --line: #dde3e0;
+  --accent: #0d6b59;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefe9;
+  --new: #a75307;
+  --new-soft: #fcefdc;
+  --ai: #1f5fb8;
+  --ai-soft: #e2ebf8;
+  --chip: #eef1ef;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101513; --surface: #171e1b; --ink: #e5ebe8; --muted: #9ba8a2; --faint: #718079;
+    --line: #29332f; --accent: #4fc4a8; --accent-ink: #0b1411; --accent-soft: #163a31;
+    --new: #f1a64b; --new-soft: #3b2a13; --ai: #84b3f4; --ai-soft: #18294a; --chip: #212a26;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101513; --surface: #171e1b; --ink: #e5ebe8; --muted: #9ba8a2; --faint: #718079;
+  --line: #29332f; --accent: #4fc4a8; --accent-ink: #0b1411; --accent-soft: #163a31;
+  --new: #f1a64b; --new-soft: #3b2a13; --ai: #84b3f4; --ai-soft: #18294a; --chip: #212a26;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; }
+h1 { font: 700 clamp(26px, 4vw, 34px)/1.05 var(--f-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 small { display: block; font: 500 13px/1.4 var(--f-body); color: var(--muted); letter-spacing: 0; margin-top: 6px; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.4 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); font-weight: 500; }
+.stats .newc b { color: var(--new); }
+
+.refresh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.refresh[hidden], .refresh [hidden] { display: none; }
+.refresh p { margin: 0; flex: 1 1 260px; min-width: 0; font-size: 13.5px; }
+.refresh .btns { display: flex; gap: 8px; }
+.refresh progress { flex: 1 1 100%; width: 100%; height: 6px; accent-color: var(--accent); }
+.refresh.bad p { color: var(--new); }
+
+.layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- filters */
+aside.filters {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  max-height: calc(100vh - 24px); overflow: auto; display: grid; gap: 18px;
+  padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+@media (max-width: 860px) {
+  aside.filters { position: static; max-height: none; }
+  aside.filters.closed > :not(.ftoggle-row) { display: none; }
+}
+.ftoggle-row { display: none; align-items: center; justify-content: space-between; gap: 8px; }
+@media (max-width: 860px) { .ftoggle-row { display: flex; } }
+.fgroup { display: grid; gap: 8px; }
+.fgroup > .lbl { font: 500 11px/1 var(--f-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); display: flex; justify-content: space-between; }
+.fgroup > .lbl button { all: unset; cursor: pointer; text-transform: none; letter-spacing: 0; color: var(--accent); font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: 500 12.5px/1 var(--f-body); color: var(--ink); background: var(--chip);
+  border: 1px solid transparent; border-radius: 999px; padding: 6px 10px; cursor: pointer;
+  display: inline-flex; gap: 6px; align-items: center;
+}
+.chip .n { font: 400 11px/1 var(--f-mono); color: var(--faint); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.chip[aria-pressed="true"] .n { color: var(--accent-ink); opacity: 0.75; }
+.chip.zero:not([aria-pressed="true"]) { opacity: 0.45; }
+.chip:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="search"], select {
+  width: 100%; font: 14px var(--f-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+}
+label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink); cursor: pointer; }
+label.check input { accent-color: var(--accent); width: 15px; height: 15px; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+.btn {
+  font: 500 13px/1 var(--f-body); border-radius: 8px; padding: 9px 12px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ---------- results */
+.results { display: grid; gap: 10px; min-width: 0; }
+.rhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.rhead .count { font: 500 15px/1.3 var(--f-display); }
+.rhead .count span { color: var(--muted); font: 400 13px var(--f-body); }
+.list { display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.job:first-child { border-top: 0; }
+.job.hidden-job { opacity: 0.5; }
+.job .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.job a.title { font: 600 15.5px/1.3 var(--f-body); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.job a.title:hover { color: var(--accent); text-decoration: underline; }
+.badge { font: 600 10.5px/1 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; }
+.badge.new { background: var(--new-soft); color: var(--new); }
+.badge.ai { background: var(--ai-soft); color: var(--ai); }
+.badge.remote { background: var(--chip); color: var(--muted); }
+.meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.meta .co { color: var(--ink); font-weight: 500; }
+.meta .when { font-family: var(--f-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sum { margin: 4px 0 0; color: var(--ink); max-width: 75ch; font-size: 13.5px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag { font: 500 11.5px/1 var(--f-body); padding: 5px 8px; border-radius: 5px; background: var(--chip); color: var(--muted); }
+.tag.yoe { font-family: var(--f-mono); color: var(--ink); }
+.tag.sal { color: var(--accent); background: var(--accent-soft); }
+.links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; }
+.links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.links a:hover { text-decoration: underline; }
+.links a.second { color: var(--muted); font-weight: 400; }
+.acts { display: flex; flex-direction: column; gap: 6px; }
+.icon-btn {
+  all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 7px; color: var(--faint); font-size: 16px; line-height: 1;
+}
+.icon-btn:hover { background: var(--chip); color: var(--ink); }
+.icon-btn[aria-pressed="true"].star { color: var(--new); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); }
+.more { justify-self: center; }
+.empty { padding: 40px 20px; text-align: center; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
+.empty h2 { font: 600 18px var(--f-display); color: var(--ink); margin: 0; }
+footer { color: var(--faint); font-size: 12px; max-width: 75ch; }
+@media (prefers-reduced-motion: no-preference) { .chip, .icon-btn { transition: background 0.12s, color 0.12s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Bangalore Job Scout<small>Every opening we can find in Bangalore and remote India, read and labelled.</small></h1>
+    <div class="stats" id="stats">Loading openings&hellip;</div>
+  </header>
+
+  <!-- shown only on the local copy (serve.py); the published page cannot start a run -->
+  <section class="refresh" id="refresh" aria-label="Refresh job postings" hidden>
+    <p id="rText" role="status"></p>
+    <div class="btns">
+      <button class="btn primary" id="rGo">Refresh jobs</button>
+      <button class="btn" id="rCancel" hidden>Cancel</button>
+    </div>
+    <progress id="rBar" max="7" value="0" aria-label="Refresh progress" hidden></progress>
+  </section>
+
+  <div class="layout">
+    <aside class="filters closed" id="filters" aria-label="Filters">
+      <div class="ftoggle-row">
+        <strong id="ftoggle-label">Filters</strong>
+        <button class="btn" id="ftoggle" aria-expanded="false">Show filters</button>
+      </div>
+
+      <div class="fgroup">
+        <label class="lbl" for="q">Search</label>
+        <input type="search" id="q" placeholder="Title, company, skill...">
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Field <button data-clear="fields">clear</button></div>
+        <div class="chips" id="f-fields"></div>
+        <p class="hint">AI / ML also catches roles whose work involves AI under another title, like an SDE on ML systems.</p>
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Experience (years) <button data-clear="bands">clear</button></div>
+        <div class="chips" id="f-bands"></div>
+        <label class="check"><input type="checkbox" id="unknownYoe" checked> Include jobs with no clear range</label>
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Posted</div>
+        <select id="posted" aria-label="Posted within">
+          <option value="any">Any time</option>
+          <option value="1">Last 24 hours</option>
+          <option value="3">Last 3 days</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+        <label class="check"><input type="checkbox" id="newOnly"> Only new since the last run</label>
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Location</div>
+        <div class="chips" id="f-locs"></div>
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Type <button data-clear="types">clear</button></div>
+        <div class="chips" id="f-types"></div>
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Found on <button data-clear="sources">clear</button></div>
+        <div class="chips" id="f-sources"></div>
+      </div>
+
+      <div class="fgroup">
+        <div class="lbl">Your marks</div>
+        <label class="check"><input type="checkbox" id="starredOnly"> Starred only</label>
+        <label class="check"><input type="checkbox" id="showHidden"> Show hidden jobs</label>
+      </div>
+
+      <button class="btn" id="clearAll">Reset all filters</button>
+    </aside>
+
+    <main class="results">
+      <div class="rhead">
+        <div class="count" id="count"></div>
+        <select id="sort" aria-label="Sort by" style="width:auto">
+          <option value="posted">Newest posted</option>
+          <option value="found">Newest found</option>
+          <option value="yoe">Least experience first</option>
+          <option value="company">Company A-Z</option>
+        </select>
+      </div>
+      <div class="list" id="list"></div>
+      <button class="btn more" id="more" hidden>Show more</button>
+      <footer id="foot"></footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var LS_FILTERS = "scout.filters.v1", LS_MARKS = "scout.marks.v1", PAGE = 80;
+  var SOURCE_GROUP = { linkedin: "LinkedIn", wellfound: "Wellfound", cutshort: "Cutshort",
+    internshala: "Internshala", yc: "YC" };
+  var TYPES = { fulltime: "Full-time", intern: "Internship", contract: "Contract", parttime: "Part-time" };
+  var LOCS = { bangalore: "Bangalore", remote: "Remote (India)" };
+  var SEN = { intern: "Intern", entry: "Entry", mid: "Mid", senior: "Senior", lead: "Lead / staff",
+    manager: "Manager", director: "Director", exec: "Exec" };
+
+  var data = null, jobs = [], limit = PAGE;
+  var defaults = function () {
+    return { q: "", fields: [], bands: [], unknownYoe: true, posted: "any", newOnly: false,
+      locs: ["bangalore", "remote"], types: [], sources: [], starredOnly: false, showHidden: false,
+      sort: "posted" };
+  };
+  var st = defaults(), marks = {};
+  try { Object.assign(st, JSON.parse(localStorage.getItem(LS_FILTERS) || "{}")); } catch (e) {}
+  try { marks = JSON.parse(localStorage.getItem(LS_MARKS) || "{}") || {}; } catch (e) { marks = {}; }
+  function save() {
+    try { localStorage.setItem(LS_FILTERS, JSON.stringify(st)); } catch (e) {}
+    try { localStorage.setItem(LS_MARKS, JSON.stringify(marks)); } catch (e) {}
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : null; }
+  function bandLabel(b) { return b[1] >= 99 ? b[0] + "+" : b[0] + "-" + b[1]; }
+  function groupOf(src) { return SOURCE_GROUP[src] || "Company boards"; }
+
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  function daysAgo(iso) {
+    if (!iso) return null;
+    var d = new Date(iso + "T00:00:00");
+    return Math.round((today - d) / 86400000);
+  }
+  function agoText(n) {
+    if (n == null) return "";
+    if (n <= 0) return "today";
+    if (n === 1) return "yesterday";
+    if (n < 30) return n + "d ago";
+    return Math.round(n / 30) + "mo ago";
+  }
+
+  // ---------------------------------------------------------- matching
+  function inBand(j, b) {
+    var lo = j.y0, hi = j.y1;
+    if (lo == null && hi == null) return false;
+    if (lo == null) lo = hi; if (hi == null) hi = lo;
+    if (lo === hi) return lo >= b[0] && lo < b[1];
+    return lo < b[1] && hi > b[0];
+  }
+  function hasField(j, f) {
+    return f === "ai_ml" ? (j.fl.indexOf("ai_ml") >= 0 || j.ai) : j.fl.indexOf(f) >= 0;
+  }
+  // skip = the facet being counted, so its own selection does not zero its siblings
+  function passes(j, skip) {
+    var m = marks[j.id];
+    if (!st.showHidden && m === "h") return false;
+    if (st.starredOnly && m !== "s") return false;
+    if (st.q) {
+      var hay = j._hay, terms = st.q.toLowerCase().split(/\s+/);
+      for (var i = 0; i < terms.length; i++) if (terms[i] && hay.indexOf(terms[i]) < 0) return false;
+    }
+    if (skip !== "fields" && st.fields.length && !st.fields.some(function (f) { return hasField(j, f); })) return false;
+    if (skip !== "bands" && st.bands.length) {
+      var unknown = j.y0 == null && j.y1 == null;
+      if (unknown ? !st.unknownYoe : !st.bands.some(function (k) { return inBand(j, data.bands[k]); })) return false;
+    }
+    if (st.posted !== "any" && (j._age == null || j._age > +st.posted)) return false;
+    if (st.newOnly && j.f !== data.run_day) return false;
+    if (skip !== "locs" && st.locs.indexOf(j.l) < 0) return false;
+    if (skip !== "types" && st.types.length && st.types.indexOf(j.jt || "fulltime") < 0) return false;
+    if (skip !== "sources" && st.sources.length && !j._groups.some(function (g) { return st.sources.indexOf(g) >= 0; })) return false;
+    return true;
+  }
+
+  // ---------------------------------------------------------- chips
+  function chipGroup(el, key, options, counts) {
+    el.innerHTML = options.map(function (o) {
+      var on = st[key].indexOf(o.v) >= 0, n = counts[o.v] || 0;
+      return '<button class="chip' + (n ? "" : " zero") + '" data-key="' + key + '" data-v="' + esc(o.v) +
+        '" aria-pressed="' + on + '">' + esc(o.label) + ' <span class="n">' + n + "</span></button>";
+    }).join("");
+  }
+  function facetCounts(key, valuesOf) {
+    var c = {};
+    jobs.forEach(function (j) {
+      if (!passes(j, key)) return;
+      valuesOf(j).forEach(function (v) { c[v] = (c[v] || 0) + 1; });
+    });
+    return c;
+  }
+  function renderChips() {
+    var fieldKeys = Object.keys(data.fields);
+    chipGroup($("f-fields"), "fields", fieldKeys.map(function (k) { return { v: k, label: data.fields[k] }; }),
+      facetCounts("fields", function (j) { return fieldKeys.filter(function (f) { return hasField(j, f); }); }));
+    chipGroup($("f-bands"), "bands", data.bands.map(function (b, i) { return { v: String(i), label: bandLabel(b) }; }),
+      facetCounts("bands", function (j) {
+        var out = []; data.bands.forEach(function (b, i) { if (inBand(j, b)) out.push(String(i)); }); return out;
+      }));
+    chipGroup($("f-locs"), "locs", Object.keys(LOCS).map(function (k) { return { v: k, label: LOCS[k] }; }),
+      facetCounts("locs", function (j) { return [j.l]; }));
+    chipGroup($("f-types"), "types", Object.keys(TYPES).map(function (k) { return { v: k, label: TYPES[k] }; }),
+      facetCounts("types", function (j) { return [j.jt || "fulltime"]; }));
+    var groups = ["Company boards", "LinkedIn", "Wellfound", "Cutshort", "Internshala", "YC"];
+    chipGroup($("f-sources"), "sources", groups.map(function (g) { return { v: g, label: g }; }),
+      facetCounts("sources", function (j) { return j._groups; }));
+  }
+
+  // ---------------------------------------------------------- list
+  var SORTS = {
+    posted: function (a, b) { return (b.p || b.f || "").localeCompare(a.p || a.f || "") || (b.f || "").localeCompare(a.f || ""); },
+    found: function (a, b) { return (b.f || "").localeCompare(a.f || "") || (b.p || "").localeCompare(a.p || ""); },
+    yoe: function (a, b) { return (a.y0 == null ? 99 : a.y0) - (b.y0 == null ? 99 : b.y0) || (b.p || "").localeCompare(a.p || ""); },
+    company: function (a, b) { return a.c.localeCompare(b.c) || a.t.localeCompare(b.t); }
+  };
+  function yoeText(j) {
+    if (j.y0 == null && j.y1 == null) return null;
+    var lo = j.y0 == null ? j.y1 : j.y0, hi = j.y1 == null ? lo : j.y1;
+    var t = lo === hi ? fmt(lo) : fmt(lo) + "-" + fmt(hi);
+    return (j.yb === "inferred" ? "~" : "") + t + " yrs";
+  }
+  function fmt(n) { return Math.round(n * 10) / 10; }
+  function card(j) {
+    var m = marks[j.id], links = j.links.filter(function (l) { return safeUrl(l.url); });
+    var primary = links[0] ? links[0].url : "#";
+    var tags = [];
+    var y = yoeText(j);
+    if (y) tags.push('<span class="tag yoe" title="' + (j.yb === "inferred" ? "Not stated; inferred from seniority" : "Stated in the posting") + '">' + esc(y) + "</span>");
+    if (j.s && SEN[j.s]) tags.push('<span class="tag">' + SEN[j.s] + "</span>");
+    j.fl.forEach(function (f) { if (data.fields[f]) tags.push('<span class="tag">' + esc(data.fields[f]) + "</span>"); });
+    if (j.jt && j.jt !== "fulltime") tags.push('<span class="tag">' + esc(TYPES[j.jt] || j.jt) + "</span>");
+    if (j.sal) tags.push('<span class="tag sal">' + esc(j.sal) + "</span>");
+    var when = j.p ? "posted " + agoText(j._age) : "found " + agoText(daysAgo(j.f));
+    return '<article class="job' + (m === "h" ? " hidden-job" : "") + '" data-id="' + esc(j.id) + '">' +
+      '<div><div class="head"><a class="title" href="' + esc(primary) + '" target="_blank" rel="noopener">' + esc(j.t) + "</a>" +
+      (j.f === data.run_day ? '<span class="badge new">New</span>' : "") +
+      (j.ai ? '<span class="badge ai">AI</span>' : "") +
+      (j.l === "remote" ? '<span class="badge remote">Remote</span>' : "") + "</div>" +
+      '<div class="meta"><span class="co">' + esc(j.c) + '</span><span class="when">' + esc(when) + "</span></div>" +
+      (j.sm ? '<p class="sum">' + esc(j.sm) + "</p>" : "") +
+      (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") +
+      '<div class="links">' + links.map(function (l, i) {
+        return '<a class="' + (i ? "second" : "") + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + " &#8599;</a>";
+      }).join("") + "</div></div>" +
+      '<div class="acts"><button class="icon-btn star" data-act="s" aria-pressed="' + (m === "s") + '" title="Star" aria-label="Star this job">&#9733;</button>' +
+      '<button class="icon-btn" data-act="h" aria-pressed="' + (m === "h") + '" title="' + (m === "h" ? "Unhide" : "Hide") + '" aria-label="Hide this job">&#10005;</button></div>' +
+      "</article>";
+  }
+  function renderList() {
+    var shown = jobs.filter(function (j) { return passes(j); }).sort(SORTS[st.sort] || SORTS.posted);
+    var newCount = shown.filter(function (j) { return j.f === data.run_day; }).length;
+    $("count").innerHTML = shown.length.toLocaleString("en-IN") + " openings <span>&middot; " + newCount + " new</span>";
+    if (!shown.length) {
+      $("list").innerHTML = '<div class="empty"><h2>Nothing matches these filters</h2><p>Widen the experience range or clear a field to see more.</p><button class="btn primary" id="emptyReset">Reset all filters</button></div>';
+      $("more").hidden = true;
+      return;
+    }
+    $("list").innerHTML = shown.slice(0, limit).map(card).join("");
+    $("more").hidden = shown.length <= limit;
+    $("more").textContent = "Show " + Math.min(PAGE, shown.length - limit) + " more of " + (shown.length - limit).toLocaleString("en-IN");
+  }
+  function activeCount() {
+    var d = defaults(), n = 0;
+    ["fields", "bands", "types", "sources"].forEach(function (k) { n += st[k].length; });
+    if (st.q) n++; if (st.posted !== "any") n++; if (st.newOnly) n++; if (st.starredOnly) n++;
+    if (st.locs.length !== d.locs.length) n++;
+    return n;
+  }
+  function render() {
+    renderChips(); renderList(); save();
+    var n = activeCount();
+    $("ftoggle-label").textContent = n ? "Filters (" + n + ")" : "Filters";
+  }
+  function syncInputs() {
+    $("q").value = st.q; $("posted").value = st.posted; $("sort").value = st.sort;
+    $("unknownYoe").checked = st.unknownYoe; $("newOnly").checked = st.newOnly;
+    $("starredOnly").checked = st.starredOnly; $("showHidden").checked = st.showHidden;
+  }
+
+  // ---------------------------------------------------------- events
+  document.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chip");
+    if (chip) {
+      var key = chip.dataset.key, v = chip.dataset.v, arr = st[key], i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(v);
+      limit = PAGE; render(); return;
+    }
+    var clr = e.target.closest("[data-clear]");
+    if (clr) { st[clr.dataset.clear] = []; limit = PAGE; render(); return; }
+    var act = e.target.closest("[data-act]");
+    if (act) {
+      var id = act.closest(".job").dataset.id, kind = act.dataset.act;
+      if (marks[id] === kind) delete marks[id]; else marks[id] = kind;
+      render(); return;
+    }
+    if (e.target.id === "clearAll" || e.target.id === "emptyReset") {
+      st = defaults(); limit = PAGE; syncInputs(); render(); return;
+    }
+    if (e.target.id === "more") { limit += PAGE; renderList(); return; }
+    if (e.target.id === "ftoggle") {
+      var f = $("filters"), open = f.classList.toggle("closed") === false;
+      e.target.setAttribute("aria-expanded", open); e.target.textContent = open ? "Hide filters" : "Show filters";
+    }
+  });
+  var qTimer;
+  $("q").addEventListener("input", function () {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () { st.q = $("q").value.trim(); limit = PAGE; render(); }, 150);
+  });
+  [["posted", "value"], ["sort", "value"], ["unknownYoe", "checked"], ["newOnly", "checked"],
+   ["starredOnly", "checked"], ["showHidden", "checked"]].forEach(function (p) {
+    $(p[0]).addEventListener("change", function () { st[p[0]] = $(p[0])[p[1]]; limit = PAGE; render(); });
+  });
+
+  // ---------------------------------------------------------- load
+  function load() {
+  return fetch("jobs.json", { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (d) {
+    data = d;
+    jobs = d.jobs.map(function (j) {
+      j.fl = j.fl || [];
+      j._age = daysAgo(j.p || j.f);
+      j._groups = Array.from(new Set(j.src.map(groupOf)));
+      j._hay = [j.t, j.c, j.sm, (j.fl || []).map(function (f) { return d.fields[f]; }).join(" ")].join(" ").toLowerCase();
+      return j;
+    });
+    var newToday = jobs.filter(function (j) { return j.f === d.run_day; }).length;
+    var gen = new Date(d.generated);
+    $("stats").innerHTML =
+      "<span><b>" + jobs.length.toLocaleString("en-IN") + "</b> open roles</span>" +
+      (d.run_day ? '<span class="newc"><b>' + newToday + "</b> new this run</span>"
+                 : "<span>first run, so nothing is marked new yet</span>") +
+      "<span><b>" + d.companies_resolved + "</b> company boards tracked</span>" +
+      "<span>updated <b>" + gen.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " +
+      gen.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) + "</b></span>";
+    var src = Object.keys(d.by_source).sort(function (a, b) { return d.by_source[b] - d.by_source[a]; })
+      .map(function (k) { return k + " " + d.by_source[k]; }).join(" · ");
+    $("foot").textContent = "Listings by source, before merging duplicates: " + src +
+      ". Experience marked ~ was inferred from seniority because the posting did not state it. Stars and hidden jobs are saved in this browser only.";
+    syncInputs(); render();
+  }).catch(function (err) {
+    $("stats").textContent = "";
+    $("list").innerHTML = '<div class="empty"><h2>The job list did not load</h2><p>jobs.json could not be read (' + esc(err.message) + "). Reload the page to try again.</p></div>";
+  });
+  }
+  var firstLoad = load();
+
+  // ---------------------------------------------------------- refresh (local copy only)
+  var STEPS = { 1: "Searching LinkedIn and the job sites", 2: "Finding company career pages",
+    3: "Reading company career pages", 4: "Removing closed jobs and duplicates",
+    5: "Labelling new jobs", 6: "Rebuilding the board",
+    7: "Updating the public link" };
+  var asking = false, wasRunning = false, maxCost = 0;
+  function mins(sec) { return sec < 60 ? "under a minute" : Math.round(sec / 60) + " min"; }
+  function lastUpdated() {
+    if (!data) return "";
+    var n = daysAgo(data.generated.slice(0, 10));
+    return "Last updated " + agoText(n) + ".";
+  }
+  function show(text, o) {
+    o = o || {};
+    $("rText").textContent = text;
+    $("rGo").textContent = o.go || "Refresh jobs";
+    $("rGo").hidden = !!o.busy;
+    $("rCancel").hidden = !o.cancel;
+    $("rBar").hidden = !o.busy;
+    $("refresh").classList.toggle("bad", !!o.bad);
+  }
+  function drawStatus(s) {
+    maxCost = s.max_cost;
+    if (s.running) {
+      asking = false;
+      $("rBar").value = Math.max(0, s.step - 1);
+      show((STEPS[s.step] || "Starting") + (s.step ? " (step " + s.step + " of 7)" : "") + ", " +
+        mins(s.seconds) + " so far. You can keep browsing; leave the Scout window open.", { busy: true });
+    } else if (asking) {
+      return;
+    } else if (s.finished && !s.ok) {
+      show("The refresh stopped before finishing: " + (s.error || "no details") +
+        ". The board still shows the previous jobs. The full log is in scout/data/refresh.log.", { bad: true, go: "Try again" });
+    } else if (s.finished) {
+      show("Refreshed in " + mins(s.seconds) + ": " + (s.jobs || 0).toLocaleString("en-IN") + " open jobs, " +
+        (s.new || 0).toLocaleString("en-IN") + " new. Labelling cost $" + s.cost.toFixed(2) + "." +
+        (s.failed_sources.length ? " Could not read: " + s.failed_sources.join(", ") + "." : "") +
+        (s.published ? " The public link is updating too; give it a couple of minutes."
+          : s.publish_error ? " The public link was not updated: " + s.publish_error.replace(/\.$/, "") + "."
+          : " The public link was not updated."), { bad: s.failed_sources.length > 0 || !s.published });
+    } else {
+      show(lastUpdated());
+    }
+  }
+  function poll() {
+    return fetch("/api/status", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error();
+      return r.json();
+    }).then(function (s) {
+      $("refresh").hidden = false;
+      var ended = wasRunning && !s.running;
+      wasRunning = s.running;
+      if (ended && s.ok) return load().then(function () { drawStatus(s); });
+      drawStatus(s);
+    }).catch(function () {
+      if (wasRunning) show("Lost contact with Scout. Open it again to see whether the refresh finished.", { bad: true });
+      wasRunning = false;
+    }).then(function () { if (wasRunning) setTimeout(poll, 3000); });
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    firstLoad.then(poll);
+    $("rCancel").addEventListener("click", function () { asking = false; show(lastUpdated()); });
+    $("rGo").addEventListener("click", function () {
+      if (!asking) {
+        asking = true;
+        show("This takes about 30 to 60 minutes and can spend up to about $" + maxCost.toFixed(2) +
+          " of OpenRouter credit. Daily refreshes cost a few cents.", { go: "Start refresh", cancel: true });
+        return;
+      }
+      asking = false;
+      fetch("/api/refresh", { method: "POST", headers: { "X-Scout": "refresh" } }).then(poll, function () {
+        show("Scout is not running. Open it again, then retry.", { bad: true });
+      });
+    });
+  }
+})();
+</script>
